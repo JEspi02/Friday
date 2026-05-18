@@ -35,9 +35,7 @@ class AIRequest(BaseModel):
     model_name: str = "lms-default"
 
 @app.post("/api/ai/analyze")
-async def analyze_market(req: AIRequest):
-    # Notice we removed the 'user_id' requirement above
-    
+async def analyze_market(req: AIRequest, user_id: str = Depends(get_current_user)):
     scout.initialize_client(
         provider=req.provider, 
         api_key=req.api_key, 
