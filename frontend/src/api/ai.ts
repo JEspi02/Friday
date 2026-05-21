@@ -9,15 +9,16 @@ export const analyzeWithScout = async (prompt: string, settings: AISettings) => 
     // 1. Retrieve the token from storage
     const token = localStorage.getItem('token');
 
-    // 2. Build the headers dynamically
+    // 2. HARD STOP: If there is no token, don't even try to fetch.
+    if (!token) {
+        throw new Error("AUTH_MISSING"); // Your React UI should catch this and show a Login screen
+    }
+
+    // 3. Build the headers dynamically
     const headers: Record<string, string> = {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
     };
-
-    // 3. Attach the Bearer token if it exists to satisfy backend auth requirements
-    if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-    }
 
     const response = await fetch('/api/ai/analyze', {
         method: 'POST',
@@ -30,6 +31,13 @@ export const analyzeWithScout = async (prompt: string, settings: AISettings) => 
             model_name: settings.modelName || (settings.provider === 'gemini' ? 'gemini-1.5-flash' : 'lms-default')
         }),
     });
+
+    // 4. Handle token expiration gracefully
+    if (response.status === 401) {
+        localStorage.removeItem('token'); // Clear the dead token
+        // Depending on your router, you might want to emit an event or redirect here
+        throw new Error("AUTH_EXPIRED");
+    }
 
     if (!response.ok) throw new Error('Scout failed to respond');
     const data = await response.json();

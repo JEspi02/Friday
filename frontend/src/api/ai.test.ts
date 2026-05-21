@@ -37,9 +37,24 @@ describe('analyzeWithScout', () => {
     });
 
     it('should throw an error on failed response', async () => {
+        localStorage.setItem('token', 'fake-jwt-token');
         (fetch as any).mockResolvedValue({ ok: false });
 
         const settings: AISettings = { provider: 'lm-studio' };
         await expect(analyzeWithScout('test', settings)).rejects.toThrow('Scout failed to respond');
+    });
+
+    it('should throw AUTH_MISSING if no token is present', async () => {
+        const settings: AISettings = { provider: 'lm-studio' };
+        await expect(analyzeWithScout('test', settings)).rejects.toThrow('AUTH_MISSING');
+    });
+
+    it('should throw AUTH_EXPIRED and clear token if 401 response', async () => {
+        localStorage.setItem('token', 'fake-jwt-token');
+        (fetch as any).mockResolvedValue({ ok: false, status: 401 });
+
+        const settings: AISettings = { provider: 'lm-studio' };
+        await expect(analyzeWithScout('test', settings)).rejects.toThrow('AUTH_EXPIRED');
+        expect(localStorage.getItem('token')).toBeNull();
     });
 });
