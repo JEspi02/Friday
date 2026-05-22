@@ -62,14 +62,20 @@ export const useMassiveData = () => {
                 }
 
                 // Ensure strictly ascending chronological data for lightweight-charts
-                const mapped = data.map((b: RawBackendBar) => ({
-                    time: b.time, // The backend field validator already ensures this is in seconds
-                    open: b.open,
-                    high: b.high,
-                    low: b.low,
-                    close: b.close,
-                    volume: b.volume
-                })).sort((a: RawBackendBar, b: RawBackendBar) => a.time - b.time);
+                const len = data.length;
+                const mapped = new Array(len);
+                for (let i = 0; i < len; i++) {
+                    const b = data[i] as RawBackendBar;
+                    mapped[i] = {
+                        time: b.time, // The backend field validator already ensures this is in seconds
+                        open: b.open,
+                        high: b.high,
+                        low: b.low,
+                        close: b.close,
+                        volume: b.volume
+                    };
+                }
+                mapped.sort((a: RawBackendBar, b: RawBackendBar) => a.time - b.time);
                 await setCachedBars(cacheKey, mapped);
                 return mapped;
             }

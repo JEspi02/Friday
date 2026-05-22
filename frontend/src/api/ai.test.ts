@@ -1,8 +1,8 @@
-import { analyzeWithScout, AISettings } from './ai';
+import { analyzeWithScout, type AISettings } from './ai';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
 // Mock the global fetch API
-global.fetch = vi.fn();
+vi.stubGlobal("fetch", vi.fn());
 
 describe('analyzeWithScout', () => {
     afterEach(() => {
