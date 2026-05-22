@@ -57,16 +57,15 @@ def fetch_candlesticks(ticker: str, interval: str) -> list[ChartBar]:
 
         results = []
         if response:
-            for bar in response:
-                # Store the exact attributes expected by lightweight-charts
-                results.append({
-                    "time": bar.timestamp,
-                    "open": bar.open,
-                    "high": bar.high,
-                    "low": bar.low,
-                    "close": bar.close,
-                    "volume": bar.volume if hasattr(bar, 'volume') else 0
-                })
+            # Store the exact attributes expected by lightweight-charts
+            results = [{
+                "time": bar.timestamp,
+                "open": bar.open,
+                "high": bar.high,
+                "low": bar.low,
+                "close": bar.close,
+                "volume": getattr(bar, 'volume', 0)
+            } for bar in response]
 
             # Save the fresh data to our SQLite cache
             save_ohlcv_batch(ticker, interval, results)
