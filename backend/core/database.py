@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime
 
 DB_PATH = 'friday.db'
+VALID_INTERVALS = {"1m", "5m", "15m", "1h", "4h", "1D"}
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
@@ -104,6 +105,9 @@ def get_watchlist(user_id: str) -> list:
     return []
 
 def get_cached_ohlcv(symbol: str, interval: str) -> list:
+    if interval not in VALID_INTERVALS:
+        raise ValueError(f"Invalid interval: {interval}")
+
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute('''
@@ -118,6 +122,9 @@ def get_cached_ohlcv(symbol: str, interval: str) -> list:
     return [dict(row) for row in rows]
 
 def save_ohlcv_batch(symbol: str, interval: str, bars: list):
+    if interval not in VALID_INTERVALS:
+        raise ValueError(f"Invalid interval: {interval}")
+
     if not bars:
         return
 
