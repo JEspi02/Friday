@@ -87,13 +87,13 @@ class ScoutAgent:
                     # Some reasoning models return their thoughts in a separate field
                     reasoning = message_data.get("reasoning_content", "")
                     
-                    final_output = ""
-                    if reasoning:
-                        final_output += f"[Thinking]:\n{reasoning}\n\n"
-                    if content:
-                        final_output += f"[Analysis]:\n{content}"
-                        
-                    return final_output.strip() or "AI returned an empty response."
+                    if reasoning and content:
+                        return f"[Thinking]:\n{reasoning}\n\n[Analysis]:\n{content}".strip()
+                    elif content:
+                        return f"[Analysis]:\n{content}".strip()
+                    elif reasoning:
+                        return f"[Thinking]:\n{reasoning}".strip()
+                    return "AI returned an empty response."
 
                 return "AI returned an unexpected format."
 
