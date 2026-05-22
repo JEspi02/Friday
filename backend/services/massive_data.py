@@ -107,9 +107,39 @@ def fetch_quote(ticker: str):
 
 def fetch_options(ticker: str):
     """
-    Fetch option chains (simplified fallback for now).
+    Fetch option chains.
     """
-    return {"results": []}
+    if not client:
+        return {"results": []}
+
+    try:
+        res = client.list_snapshot_options_chain(ticker)
+
+        results = []
+        for idx, opt in enumerate(res):
+            if idx >= 50:
+                break
+            details = opt.details
+            last_trade = opt.last_trade
+            day = opt.day
+
+            results.append({
+                "details": {
+                    "contract_type": getattr(details, 'contract_type', 'unknown') if details else 'unknown',
+                    "strike_price": getattr(details, 'strike_price', 0) if details else 0
+                },
+                "last_trade": {
+                    "price": getattr(last_trade, 'price', 0) if last_trade else 0
+                },
+                "day": {
+                    "volume": getattr(day, 'volume', 0) if day else 0
+                }
+            })
+
+        return {"results": results}
+    except Exception as e:
+        print(f"Error fetching options for {ticker}: {e}")
+        return {"results": []}
 
 def fetch_movers():
     """
