@@ -31,7 +31,11 @@ export const useMassiveData = () => {
 
     const fetchQuote = useCallback(async (ticker: string): Promise<Quote | null> => {
         try {
-            const res = await fetch(`${API_BASE}/quote/${ticker}`);
+            const token = await getAuthToken();
+            const headers: Record<string, string> = {};
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+
+            const res = await fetch(`${API_BASE}/quote/${ticker}`, { headers });
             if (!res.ok) throw new Error('Failed to fetch quote');
             return await res.json();
         } catch (e) {
@@ -46,7 +50,11 @@ export const useMassiveData = () => {
         if (cached) return cached;
 
         try {
-            const res = await fetch(`${API_BASE}/chart/${ticker}?interval=${timeframe}`);
+            const token = await getAuthToken();
+            const headers: Record<string, string> = {};
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+
+            const res = await fetch(`${API_BASE}/chart/${ticker}?interval=${timeframe}`, { headers });
             if (!res.ok) throw new Error('Failed to fetch bars');
             const data = await res.json();
 
@@ -82,7 +90,11 @@ export const useMassiveData = () => {
 
     const fetchOptions = useCallback(async (ticker: string) => {
         try {
-            const res = await fetch(`${API_BASE}/options/${ticker}`);
+            const token = await getAuthToken();
+            const headers: Record<string, string> = {};
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+
+            const res = await fetch(`${API_BASE}/options/${ticker}`, { headers });
             if (!res.ok) throw new Error('Failed to fetch options');
             const data = await res.json();
             return data.results || [];
@@ -94,9 +106,13 @@ export const useMassiveData = () => {
 
     const scoutAnalysis = useCallback(async (query: string) => {
         try {
+            const token = await getAuthToken();
+            const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+
             const res = await fetch(`${API_BASE}/ai`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers,
                 body: JSON.stringify({ prompt: query })
             });
             if (!res.ok) throw new Error('Failed to fetch scout report');
@@ -161,7 +177,11 @@ export const useMassiveData = () => {
 
     const fetchAnalysis = useCallback(async (ticker: string, timeframe: string = '1D'): Promise<any> => {
         try {
-            const response = await fetch(`${API_BASE}/analysis/${ticker}?timeframe=${timeframe}`);
+            const token = await getAuthToken();
+            const headers: Record<string, string> = {};
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+
+            const response = await fetch(`${API_BASE}/analysis/${ticker}?timeframe=${timeframe}`, { headers });
             if (!response.ok) return { indicators: {}, fibonacci: {} };
             const data = await response.json();
             return data;

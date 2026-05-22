@@ -2,7 +2,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({ test: { environment: "jsdom", setupFiles: ["src/test/setup.ts"] },
+export default defineConfig({
+  // @ts-ignore - test property comes from vitest
+  test: { environment: "jsdom", setupFiles: ["src/test/setup.ts"] },
   plugins: [
     react(),
     VitePWA({

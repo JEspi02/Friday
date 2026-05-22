@@ -75,20 +75,20 @@ async def health_check():
     return {"status": "ok"}
 
 @app.get("/api/analysis/{ticker}")
-def get_analysis(ticker: str, timeframe: str = "1D"):
+def get_analysis(ticker: str, timeframe: str = "1D", user_id: str = Depends(get_current_user)):
     bars = fetch_candlesticks(ticker, timeframe)
     return calculate_premium_indicators(bars)
 
 @app.get("/api/chart/{ticker}", response_model=List[ChartBar])
-def get_chart(ticker: str, interval: str = "1D"):
+def get_chart(ticker: str, interval: str = "1D", user_id: str = Depends(get_current_user)):
     return fetch_candlesticks(ticker, interval)
 
 @app.get("/api/quote/{ticker}")
-def get_quote(ticker: str):
+def get_quote(ticker: str, user_id: str = Depends(get_current_user)):
     return fetch_quote(ticker)
 
 @app.get("/api/options/{ticker}")
-def get_options(ticker: str):
+def get_options(ticker: str, user_id: str = Depends(get_current_user)):
     return fetch_options(ticker)
 
 class PromptRequest(BaseModel):
@@ -132,7 +132,7 @@ async def update_watchlist(symbols: list[str], user_id: str = Depends(get_curren
     return {"status": "ok"}
 
 @app.get("/api/movers")
-def get_movers():
+def get_movers(user_id: str = Depends(get_current_user)):
     # Now hitting the live Massive API!
     return fetch_movers()
 

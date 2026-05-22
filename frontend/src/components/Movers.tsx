@@ -9,12 +9,24 @@ export const Movers: React.FC<MoversProps> = ({ onSelect }) => {
     const [losers, setLosers] = useState<any[]>([]);
 
     useEffect(() => {
-        fetch('/api/movers')
-            .then(res => res.json())
-            .then(data => {
+        const fetchMovers = async () => {
+            try {
+                let token = localStorage.getItem('token');
+
+                const headers: Record<string, string> = {};
+                if (token) headers['Authorization'] = `Bearer ${token}`;
+
+                const res = await fetch('/api/movers', { headers });
+                if (!res.ok) throw new Error("Failed to fetch movers");
+                const data = await res.json();
                 setGainers(data.gainers || []);
                 setLosers(data.losers || []);
-            }).catch(console.error);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        fetchMovers();
     }, []);
 
     return (
