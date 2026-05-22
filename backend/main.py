@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import socketio
@@ -19,9 +20,14 @@ from core.database import get_portfolio, save_portfolio, get_watchlist, save_wat
 
 app = FastAPI()
 
+allowed_origins = os.getenv(
+    "CORS_ORIGINS",
+    "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173"
+).split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "Accept"],
@@ -45,13 +51,9 @@ async def analyze_market(req: AIRequest, user_id: str = Depends(get_current_user
     analysis = await scout.get_analysis(req.prompt, req.model_name)
     return {"analysis": analysis}
 
-allowed_sio_origins = [
-    "http://localhost:3000", "http://127.0.0.1:3000",
-    "http://localhost:5173", "http://127.0.0.1:5173"
-]
 sio = socketio.AsyncServer(
     async_mode='asgi',
-    cors_allowed_origins=allowed_sio_origins
+    cors_allowed_origins=allowed_origins
 )
 socket_app = socketio.ASGIApp(sio, other_asgi_app=app)
 
