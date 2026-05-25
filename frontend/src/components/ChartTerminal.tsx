@@ -13,8 +13,6 @@ export const ChartTerminal: React.FC = () => {
     } = useTerminalStore();
     const { fetchBars, fetchAnalysis, fetchSavedDrawings, deleteDrawings } = useMassiveData();
 
-    // In a real app, you would fetch and store bars for *each* activeTicker.
-    // For this demonstration, we'll keep it simple and just show the first.
     const [bars, setBars] = React.useState<Record<string, Bar[]>>({});
     const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
