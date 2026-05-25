@@ -6,7 +6,7 @@ def calculate_premium_indicators(bars_data):
         return {"indicators": {}, "fibonacci": {}}
 
     # Convert your raw dictionary data into a pandas DataFrame
-    df = pd.DataFrame([b.model_dump() if hasattr(b, 'model_dump') else (b.dict() if hasattr(b, 'dict') else b) for b in bars_data])
+    df = pd.DataFrame([getattr(b, '__dict__', b) for b in bars_data])
 
     if len(df) < 50:
         # Not enough data for EMA_50
