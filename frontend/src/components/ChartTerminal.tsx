@@ -21,18 +21,20 @@ export const ChartTerminal: React.FC = () => {
     React.useEffect(() => {
         const loadAllBars = async () => {
             const newBars: Record<string, Bar[]> = {};
-            for (const ticker of activeTickers) {
-                const data = await fetchBars(ticker, timeframe);
-                newBars[ticker] = data;
+            await Promise.all(activeTickers.map(async (ticker) => {
+                const [data, drawings, analysis] = await Promise.all([
+                    fetchBars(ticker, timeframe),
+                    fetchSavedDrawings(ticker),
+                    tier === 'PREMIUM' ? fetchAnalysis(ticker, timeframe) : Promise.resolve(null)
+                ]);
 
-                const drawings = await fetchSavedDrawings(ticker);
+                newBars[ticker] = data;
                 setSavedDrawings(ticker, drawings);
 
                 if (tier === 'PREMIUM') {
-                    const analysis = await fetchAnalysis(ticker, timeframe);
                     setAnalysisData(ticker, analysis);
                 }
-            }
+            }));
             setBars(newBars);
         };
         loadAllBars();
