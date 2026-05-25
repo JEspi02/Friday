@@ -1,4 +1,9 @@
+import os
 import pytest
+
+# Ensure a mock key is set before importing core.auth
+os.environ["JWT_SECRET_KEY"] = "test_mock_secret_key"
+
 from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 from core.auth import get_current_user
