@@ -1,4 +1,6 @@
 export interface AISettings {
+    apiKey?: string;
+    url?: string;
     provider: 'gemini' | 'lm-studio';
     geminiKey?: string;
     lmStudioUrl?: string;

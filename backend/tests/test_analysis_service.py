@@ -1,5 +1,5 @@
-from backend.services.analysis_service import calculate_premium_indicators
-from backend.core.models import ChartBar
+from services.analysis_service import calculate_premium_indicators
+from core.models import ChartBar
 
 def test_calculate_premium_indicators_empty():
     res = calculate_premium_indicators([])

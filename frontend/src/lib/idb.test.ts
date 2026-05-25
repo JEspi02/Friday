@@ -20,7 +20,7 @@ describe('getCachedBars', () => {
     });
 
     it('should return cached bars if data exists and is within 5 minutes', async () => {
-        const mockBars: Bar[] = [{ time: 1000, open: 1, high: 2, low: 0, close: 1, volume: 100 }];
+        const mockBars: Bar[] = [{ time: 1000, open: 1, high: 2, low: 0, close: 1 }];
         const mockStore = {
             get: vi.fn().mockResolvedValue({ ts: Date.now(), val: mockBars }),
         };
@@ -59,7 +59,7 @@ describe('getCachedBars', () => {
     });
 
     it('should return null if cached data is expired (older than 5 minutes)', async () => {
-        const mockBars: Bar[] = [{ time: 1000, open: 1, high: 2, low: 0, close: 1, volume: 100 }];
+        const mockBars: Bar[] = [{ time: 1000, open: 1, high: 2, low: 0, close: 1 }];
         // Make it 6 minutes old
         const mockStore = {
             get: vi.fn().mockResolvedValue({ ts: Date.now() - 6 * 60 * 1000, val: mockBars }),

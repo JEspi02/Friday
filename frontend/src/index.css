@@ -1,42 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
 @import "tailwindcss";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  :root {
-    /* Light Theme (Default fallback but we start in dark mode usually) */
-    --bg-primary: #ffffff;
-    --bg-secondary: #f9fafb;
-    --bg-tertiary: #f3f4f6;
-    --text-primary: #111827;
-    --text-secondary: #4b5563;
-    --text-tertiary: #9ca3af;
-    --border-primary: #e5e7eb;
-    --border-secondary: #f3f4f6;
+  :root[data-theme="light"], :root {
+    --bg-surface: #ffffff;
+    --bg-surface-secondary: #f9fafb;
+    --bg-surface-tertiary: #f3f4f6;
+    --text-main: #111827;
+    --text-muted: #4b5563;
+    --text-subtle: #9ca3af;
+    --border-main: #e5e7eb;
+    --border-subtle: #f3f4f6;
+    --accent: #fbbf24;
   }
 
-  .dark {
-    /* Dark Theme */
-    --bg-primary: #09090b; /* zinc-950 */
-    --bg-secondary: #18181b; /* zinc-900 */
-    --bg-tertiary: #27272a; /* zinc-800 */
-    --text-primary: #f4f4f5; /* zinc-100 */
-    --text-secondary: #a1a1aa; /* zinc-400 */
-    --text-tertiary: #71717a; /* zinc-500 */
-    --border-primary: #27272a; /* zinc-800 */
-    --border-secondary: #3f3f46; /* zinc-700 */
+  :root[data-theme="dark"] {
+    --bg-surface: #09090b; /* zinc-950 */
+    --bg-surface-secondary: #18181b; /* zinc-900 */
+    --bg-surface-tertiary: #27272a; /* zinc-800 */
+    --text-main: #f4f4f5; /* zinc-100 */
+    --text-muted: #a1a1aa; /* zinc-400 */
+    --text-subtle: #71717a; /* zinc-500 */
+    --border-main: #27272a; /* zinc-800 */
+    --border-subtle: #3f3f46; /* zinc-700 */
+    --accent: #fbbf24;
   }
 
-  .sepia {
-    /* Sepia Theme */
-    --bg-primary: #f4ecd8;
-    --bg-secondary: #eaddc5;
-    --bg-tertiary: #dccaa7;
-    --text-primary: #433422;
-    --text-secondary: #5c4b37;
-    --text-tertiary: #84725c;
-    --border-primary: #cbb48f;
-    --border-secondary: #b99e74;
+  :root[data-theme="high-contrast"] {
+    --bg-surface: #000000;
+    --bg-surface-secondary: #000000;
+    --bg-surface-tertiary: #000000;
+    --text-main: #ffffff;
+    --text-muted: #ffffff;
+    --text-subtle: #ffffff;
+    --border-main: #ffffff;
+    --border-subtle: #ffffff;
+    --accent: #ffff00;
+  }
+
+  :root[data-theme="sepia"] {
+    --bg-surface: #f4ecd8;
+    --bg-surface-secondary: #eaddc5;
+    --bg-surface-tertiary: #dccaa7;
+    --text-main: #433422;
+    --text-muted: #5c4b37;
+    --text-subtle: #84725c;
+    --border-main: #cbb48f;
+    --border-subtle: #b99e74;
+    --accent: #d97706;
+  }
+
+  /* Global scrollbar CSS */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg-surface-secondary);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-main);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-subtle);
+  }
+
+  /* Focus management */
+  *:focus-visible {
+    outline: 3px solid var(--accent) !important;
+    outline-offset: 2px !important;
   }
 }

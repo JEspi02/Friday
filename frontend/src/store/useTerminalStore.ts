@@ -19,7 +19,15 @@ interface TerminalState {
     setAnalysisData: (ticker: string, data: any) => void;
     setSavedDrawings: (ticker: string, drawings: any[]) => void;
     addSavedDrawing: (ticker: string, drawing: any) => void;
+
+    layout: Layout[];
+    setLayout: (layout: Layout[]) => void;
+    saveLayout: (layout: Layout[]) => void;
+
 }
+
+import type { Layout as RGL_Layout } from 'react-grid-layout';
+type Layout = RGL_Layout & { i: string; w: number; h: number; x: number; y: number; };
 
 export const useTerminalStore = create<TerminalState>()((set) => ({
     tier: 'FREE',
@@ -79,5 +87,29 @@ export const useTerminalStore = create<TerminalState>()((set) => ({
         return {
             savedDrawings: { ...state.savedDrawings, [ticker]: [...current, drawing] }
         };
+    }),
+
+    layout: (() => {
+        try {
+            const saved = localStorage.getItem('dashboard-layout');
+            return saved ? JSON.parse(saved) : [
+        { i: 'chart', x: 0, y: 0, w: 8, h: 4 },
+        { i: 'scout', x: 8, y: 0, w: 4, h: 2 },
+        { i: 'movers', x: 8, y: 2, w: 4, h: 1 },
+        { i: 'news', x: 8, y: 3, w: 4, h: 1 }
+    ];
+        } catch {
+            return [
+        { i: 'chart', x: 0, y: 0, w: 8, h: 4 },
+        { i: 'scout', x: 8, y: 0, w: 4, h: 2 },
+        { i: 'movers', x: 8, y: 2, w: 4, h: 1 },
+        { i: 'news', x: 8, y: 3, w: 4, h: 1 }
+    ];
+        }
+    })(),
+    setLayout: (layout) => set({ layout }),
+    saveLayout: (layout) => set(() => {
+        localStorage.setItem('dashboard-layout', JSON.stringify(layout));
+        return { layout };
     }),
 }));
