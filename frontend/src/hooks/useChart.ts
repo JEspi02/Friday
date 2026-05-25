@@ -105,14 +105,9 @@ export const useChart = (data: Bar[], theme: Theme, activeIndicators: string[], 
 
     useEffect(() => {
         if (seriesRef.current && data.length > 0) {
-            // Transform data ensuring strict Bar properties expected by lightweight-charts
-            seriesRef.current.setData(data.map(d => ({
-                 time: d.time as any,
-                 open: d.open,
-                 high: d.high,
-                 low: d.low,
-                 close: d.close
-            })));
+            // The data array is already strictly prepared in useMassiveData.ts
+            // Avoid O(N) re-allocations on every render by passing it directly
+            seriesRef.current.setData(data as any);
             chartRef.current?.timeScale().fitContent();
         }
     }, [data]);
