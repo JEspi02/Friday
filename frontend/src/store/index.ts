@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { NewsArticle } from '../types';
 
-export type Theme = 'light' | 'dark' | 'sepia';
+export type Theme = 'light' | 'dark' | 'sepia' | 'high-contrast';
 
 interface AppState {
     portfolio: string[];
@@ -27,7 +27,7 @@ export const useStore = create<AppState>()(
         activeSymbol: 'AAPL',
         chartTimeframe: '1D',
         newsData: [],
-        theme: 'dark',
+        theme: (localStorage.getItem('theme') as Theme) || 'dark',
 
         setPortfolio: (portfolio) => set({ portfolio }),
         setWatchlist: (watchlist) => set({ watchlist }),
@@ -39,6 +39,9 @@ export const useStore = create<AppState>()(
         setActiveSymbol: (activeSymbol) => set({ activeSymbol }),
         setChartTimeframe: (chartTimeframe) => set({ chartTimeframe }),
         setNewsData: (newsData) => set({ newsData }),
-        setTheme: (theme) => set({ theme }),
+        setTheme: (theme) => set(() => {
+            localStorage.setItem('theme', theme);
+            return { theme };
+        }),
     })
 );

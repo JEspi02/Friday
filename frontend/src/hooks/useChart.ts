@@ -66,16 +66,21 @@ export const useChart = (data: Bar[], theme: Theme, activeIndicators: string[], 
 
             window.addEventListener('resize', handleResize);
 
-            // Responsive ResizeObserver
+
+            // Responsive ResizeObserver - listen to the nearest grid item parent if it exists
+            const gridItemParent = chartContainerRef.current.closest('.react-grid-item');
+            const targetToObserve = gridItemParent || chartContainerRef.current;
+
             const resizeObserver = new ResizeObserver(entries => {
-                if (entries[0].contentRect && chartRef.current) {
+                if (entries[0].contentRect && chartRef.current && chartContainerRef.current) {
                     chartRef.current.applyOptions({
-                        width: entries[0].contentRect.width,
-                        height: entries[0].contentRect.height || 300
+                        width: chartContainerRef.current.clientWidth,
+                        height: chartContainerRef.current.clientHeight || 300
                     });
                 }
             });
-            resizeObserver.observe(chartContainerRef.current);
+            resizeObserver.observe(targetToObserve);
+
 
             // Clean up function attached to chart element
             (chartContainerRef.current as any)._cleanup = () => {

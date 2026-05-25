@@ -1,83 +1,162 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { AISettings } from '../api/ai';
+import { useStore } from '../store';
 
-interface Props {
+interface SettingsModalProps {
     isOpen: boolean;
     onClose: () => void;
     onSave: (settings: AISettings) => void;
     initialSettings: AISettings;
 }
 
-export const SettingsModal: React.FC<Props> = ({ isOpen, onClose, onSave, initialSettings }) => {
+export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, onSave, initialSettings }) => {
     const [settings, setSettings] = useState<AISettings>(initialSettings);
-
-    // Sync state if initialSettings update (e.g., loaded from DB)
-    useEffect(() => {
-        setSettings(initialSettings);
-    }, [initialSettings, isOpen]);
+    const [activeTab, setActiveTab] = useState<'ai' | 'accessibility'>('accessibility');
+    const { theme, setTheme } = useStore();
 
     if (!isOpen) return null;
+
+    const handleSave = () => {
+        onSave(settings);
+    };
+
     return (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-[100] p-4" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-            <div className="bg-theme-bg-secondary border border-theme-border-primary rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-                <div className="p-6">
-                    <h2 id="settings-title" className="text-xl font-black text-theme-text-primary mb-1">System Configuration</h2>
-                    <p className="text-xs text-theme-text-tertiary mb-6 uppercase tracking-widest font-bold">AI Scout Interface</p>
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[100] backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <div className="bg-theme-bg-primary rounded-xl border border-theme-border-primary w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
 
-                    <div className="space-y-6">
-                        {/* Provider Selection */}
-                        <div role="group" aria-label="AI Provider Selection">
-                            <label className="text-[10px] font-bold text-theme-text-tertiary uppercase tracking-widest block mb-3" id="provider-label">Brain Source</label>
-                            <div className="flex gap-2 p-1 bg-theme-bg-primary rounded-xl border border-theme-border-primary" aria-labelledby="provider-label">
-                                <button 
-                                    onClick={() => setSettings({...settings, provider: 'gemini'})}
-                                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all focus:outline-none focus:ring-2 focus:ring-ai-main ${settings.provider === 'gemini' ? 'bg-theme-bg-tertiary text-blue-400 border border-theme-border-secondary' : 'text-theme-text-secondary hover:bg-theme-bg-secondary'}`}
-                                    aria-pressed={settings.provider === 'gemini'}
-                                >Gemini Cloud</button>
-                                <button 
-                                    onClick={() => setSettings({...settings, provider: 'lm-studio'})}
-                                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all focus:outline-none focus:ring-2 focus:ring-ai-main ${settings.provider === 'lm-studio' ? 'bg-theme-bg-tertiary text-purple-400 border border-theme-border-secondary' : 'text-theme-text-secondary hover:bg-theme-bg-secondary'}`}
-                                    aria-pressed={settings.provider === 'lm-studio'}
-                                >LM Studio Local</button>
-                            </div>
-                        </div>
+                {/* Header */}
+                <div className="p-4 border-b border-theme-border-primary flex justify-between items-center bg-theme-bg-secondary">
+                    <h2 id="settings-title" className="text-xl font-black text-theme-text-primary flex items-center gap-2">
+                        <i className="fa-solid fa-sliders text-ai-main" aria-hidden="true"></i> Settings
+                    </h2>
+                    <button
+                        onClick={onClose}
+                        className="text-theme-text-secondary hover:text-red-500 transition focus:outline-none focus:ring-2 focus:ring-red-500 rounded p-1"
+                        aria-label="Close Settings"
+                    >
+                        <i className="fa-solid fa-times text-xl" aria-hidden="true"></i>
+                    </button>
+                </div>
 
-                        {/* Provider Specific Fields */}
-                        {settings.provider === 'gemini' ? (
-                            <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
-                                <label className="text-[10px] font-bold text-theme-text-tertiary uppercase tracking-widest block" htmlFor="gemini-key">API Key</label>
-                                <input 
-                                    id="gemini-key"
-                                    type="password"
-                                    className="w-full bg-theme-bg-primary border border-theme-border-primary rounded-lg px-4 py-3 text-sm text-theme-text-primary focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all placeholder-theme-text-tertiary"
-                                    value={settings.geminiKey || ''}
-                                    onChange={e => setSettings({...settings, geminiKey: e.target.value})}
-                                    placeholder="paste_key_here..."
-                                />
+                <div className="flex flex-1 overflow-hidden">
+                    {/* Tabs sidebar */}
+                    <div className="w-48 border-r border-theme-border-primary bg-theme-bg-secondary flex flex-col py-2" role="tablist" aria-orientation="vertical">
+                        <button
+                            role="tab"
+                            aria-selected={activeTab === 'accessibility'}
+                            onClick={() => setActiveTab('accessibility')}
+                            className={`text-left px-4 py-3 font-bold text-sm transition-colors focus:outline-none focus:bg-theme-bg-tertiary ${
+                                activeTab === 'accessibility' ? 'bg-theme-bg-tertiary text-theme-text-primary border-l-4 border-ai-main' : 'text-theme-text-secondary border-l-4 border-transparent hover:bg-theme-bg-tertiary hover:text-theme-text-primary'
+                            }`}
+                        >
+                            Accessibility
+                        </button>
+                        <button
+                            role="tab"
+                            aria-selected={activeTab === 'ai'}
+                            onClick={() => setActiveTab('ai')}
+                            className={`text-left px-4 py-3 font-bold text-sm transition-colors focus:outline-none focus:bg-theme-bg-tertiary ${
+                                activeTab === 'ai' ? 'bg-theme-bg-tertiary text-theme-text-primary border-l-4 border-ai-main' : 'text-theme-text-secondary border-l-4 border-transparent hover:bg-theme-bg-tertiary hover:text-theme-text-primary'
+                            }`}
+                        >
+                            AI Engine
+                        </button>
+                    </div>
+
+                    {/* Content area */}
+                    <div className="flex-1 p-6 overflow-y-auto bg-theme-bg-primary">
+                        {activeTab === 'accessibility' && (
+                            <div role="tabpanel" aria-labelledby="accessibility-tab">
+                                <h3 className="text-lg font-bold mb-4 border-b border-theme-border-primary pb-2 text-theme-text-primary">Theme & Appearance</h3>
+
+                                <div className="space-y-4">
+                                    <div>
+                                        <label htmlFor="theme-select" className="block text-sm font-bold text-theme-text-secondary mb-2">Color Theme</label>
+                                        <select
+                                            id="theme-select"
+                                            value={theme}
+                                            onChange={(e) => setTheme(e.target.value as any)}
+                                            className="w-full bg-theme-bg-secondary border border-theme-border-primary rounded px-3 py-2 text-theme-text-primary focus:outline-none focus:ring-2 focus:ring-ai-main focus:border-transparent"
+                                        >
+                                            <option value="dark">Dark Mode</option>
+                                            <option value="light">Light Mode</option>
+                                            <option value="high-contrast">High Contrast (WCAG AAA)</option>
+                                            <option value="sepia">Sepia Mode</option>
+                                        </select>
+                                        <p className="mt-2 text-xs text-theme-text-tertiary">High Contrast mode ensures a minimum 7:1 contrast ratio across all UI elements.</p>
+                                    </div>
+                                </div>
                             </div>
-                        ) : (
-                            <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
-                                <label className="text-[10px] font-bold text-theme-text-tertiary uppercase tracking-widest block" htmlFor="lm-url">Local Server URL</label>
-                                <input 
-                                    id="lm-url"
-                                    type="text"
-                                    className="w-full bg-theme-bg-primary border border-theme-border-primary rounded-lg px-4 py-3 text-sm text-theme-text-primary focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
-                                    value={settings.lmStudioUrl || 'http://localhost:1234/v1'}
-                                    onChange={e => setSettings({...settings, lmStudioUrl: e.target.value})}
-                                />
-                                <p className="text-[9px] text-theme-text-tertiary font-bold italic tracking-tight">Requires LM Studio Local Server active on this machine.</p>
+                        )}
+
+                        {activeTab === 'ai' && (
+                            <div role="tabpanel" aria-labelledby="ai-tab">
+                                <h3 className="text-lg font-bold mb-4 border-b border-theme-border-primary pb-2 text-theme-text-primary">Scout AI Configuration</h3>
+
+                                <div className="space-y-4">
+                                    <div>
+                                        <label htmlFor="provider" className="block text-sm font-bold text-theme-text-secondary mb-2">Provider</label>
+                                        <select
+                                            id="provider"
+                                            value={settings.provider}
+                                            onChange={(e) => setSettings({ ...settings, provider: e.target.value as 'gemini' | 'lm-studio' })}
+                                            className="w-full bg-theme-bg-secondary border border-theme-border-primary rounded px-3 py-2 text-theme-text-primary focus:outline-none focus:ring-2 focus:ring-ai-main focus:border-transparent"
+                                        >
+                                            <option value="gemini">Google Gemini Cloud (Recommended)</option>
+                                            <option value="lm-studio">Local LM Studio (llama.cpp)</option>
+                                        </select>
+                                    </div>
+
+                                    {settings.provider === 'lm-studio' && (
+                                        <div>
+                                            <label htmlFor="url" className="block text-sm font-bold text-theme-text-secondary mb-2">LM Studio API URL</label>
+                                            <input
+                                                id="url"
+                                                type="url"
+                                                value={settings.url || 'http://localhost:1234/v1'}
+                                                onChange={(e) => setSettings({ ...settings, url: e.target.value })}
+                                                placeholder="http://localhost:1234/v1"
+                                                className="w-full bg-theme-bg-secondary border border-theme-border-primary rounded px-3 py-2 text-theme-text-primary focus:outline-none focus:ring-2 focus:ring-ai-main focus:border-transparent"
+                                            />
+                                        </div>
+                                    )}
+
+                                    {settings.provider === 'gemini' && (
+                                        <div>
+                                            <label htmlFor="apiKey" className="block text-sm font-bold text-theme-text-secondary mb-2">Gemini API Key</label>
+                                            <input
+                                                id="apiKey"
+                                                type="password"
+                                                value={settings.apiKey || ''}
+                                                onChange={(e) => setSettings({ ...settings, apiKey: e.target.value })}
+                                                placeholder="AIzaSy..."
+                                                className="w-full bg-theme-bg-secondary border border-theme-border-primary rounded px-3 py-2 text-theme-text-primary focus:outline-none focus:ring-2 focus:ring-ai-main focus:border-transparent"
+                                            />
+                                            <p className="mt-1 text-[10px] text-theme-text-tertiary">Key is stored securely in IndexedDB on your device.</p>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         )}
                     </div>
                 </div>
 
-                <div className="p-4 bg-theme-bg-primary border-t border-theme-border-primary flex justify-end gap-3">
-                    <button onClick={onClose} className="px-4 py-2 text-xs font-bold text-theme-text-secondary hover:text-theme-text-primary focus:outline-none focus:ring-2 focus:ring-ai-main rounded-md transition-colors">Abort</button>
+                {/* Footer */}
+                <div className="p-4 border-t border-theme-border-primary bg-theme-bg-secondary flex justify-end gap-3">
+                    <button
+                        onClick={onClose}
+                        className="px-4 py-2 font-bold rounded text-theme-text-secondary hover:bg-theme-bg-tertiary transition focus:outline-none focus:ring-2 focus:ring-theme-text-secondary"
+                    >
+                        Cancel
+                    </button>
                     <button 
-                        onClick={() => onSave(settings)}
-                        className="px-6 py-2 bg-theme-text-primary text-theme-bg-primary text-xs font-black rounded-lg hover:bg-theme-text-secondary transition-colors focus:outline-none focus:ring-2 focus:ring-ai-main"
-                    >Apply Config</button>
+                        onClick={handleSave}
+                        className="px-4 py-2 font-bold rounded bg-ai-main text-white hover:bg-ai-dark transition shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-theme-bg-secondary focus:ring-ai-main"
+                    >
+                        Save Settings
+                    </button>
                 </div>
+
             </div>
         </div>
     );
