@@ -177,17 +177,18 @@ def get_drawings(user_id: str, ticker: str) -> list:
     rows = cursor.fetchall()
     conn.close()
 
-    result = []
-    for row in rows:
-        result.append({
+    json_loads = json.loads
+    return [
+        {
             "id": row['id'],
             "ticker": row['ticker'],
             "shape_type": row['shape_type'],
-            "points": json.loads(row['points']),
-            "metadata": json.loads(row['metadata']) if row['metadata'] else None,
+            "points": json_loads(row['points']),
+            "metadata": json_loads(m) if (m := row['metadata']) else None,
             "created_at": row['created_at']
-        })
-    return result
+        }
+        for row in rows
+    ]
 
 def delete_drawings(user_id: str, ticker: str):
     conn = get_db()
