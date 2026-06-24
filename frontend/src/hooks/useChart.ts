@@ -6,7 +6,7 @@ import type { Theme } from '../store';
 import { TrendlinePrimitive } from '../lib/TrendlinePrimitive';
 import type { TrendlinePoint } from '../lib/TrendlinePrimitive';
 import { useMassiveData } from './useMassiveData';
-import { useTerminalStore } from '../store/useTerminalStore';
+import { useStore } from '../store';
 
 
 export const useChart = (data: Bar[], theme: Theme, activeIndicators: string[], analysisData: any, ticker: string) => {
@@ -19,7 +19,10 @@ export const useChart = (data: Bar[], theme: Theme, activeIndicators: string[], 
     const indicatorSeriesRef = useRef<Record<string, ISeriesApi<"Line">>>({});
     const fibLinesRef = useRef<any[]>([]);
 
-    const { savedDrawings, isDrawingTrendline, setIsDrawingTrendline, addSavedDrawing } = useTerminalStore();
+    const savedDrawings = useStore(state => state.savedDrawings);
+    const isDrawingTrendline = useStore(state => state.isDrawingTrendline);
+    const setIsDrawingTrendline = useStore(state => state.setIsDrawingTrendline);
+    const addSavedDrawing = useStore(state => state.addSavedDrawing);
     const { saveDrawing } = useMassiveData();
 
     // Store references to drawn trendlines
