@@ -8,7 +8,9 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ onSelect }) => {
-    const { portfolio, watchlist, setWatchlist } = useStore();
+    const portfolio = useStore(state => state.portfolio);
+    const watchlist = useStore(state => state.watchlist);
+    const setWatchlist = useStore(state => state.setWatchlist);
     const { saveWatchlist } = useMassiveData();
     const [newTicker, setNewTicker] = useState('');
 

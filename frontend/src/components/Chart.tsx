@@ -1,7 +1,6 @@
 import React from 'react';
 import { useChart } from '../hooks/useChart';
 import { useStore } from '../store';
-import { useTerminalStore } from '../store/useTerminalStore';
 import type { Bar } from '../types';
 
 interface ChartProps {
@@ -10,8 +9,10 @@ interface ChartProps {
 }
 
 export const Chart: React.FC<ChartProps> = ({ data, ticker }) => {
-    const { theme } = useStore();
-    const { analysisData, indicators, tier } = useTerminalStore();
+    const theme = useStore(state => state.theme);
+    const analysisData = useStore(state => state.analysisData);
+    const indicators = useStore(state => state.indicators);
+    const tier = useStore(state => state.tier);
 
     const tickerAnalysis = analysisData[ticker] || { indicators: {}, fibonacci: {} };
 

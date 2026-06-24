@@ -10,15 +10,18 @@ import { Movers } from './components/Movers';
 import { SettingsModal } from './components/SettingsModal';
 import { getAISettings, setAISettings } from './lib/idb';
 import type { AISettings } from './api/ai';
-import { useTerminalStore } from './store/useTerminalStore';
 
 const App: React.FC = () => {
-    const { newsData, theme, setPortfolio, setWatchlist, setTheme } = useStore();
+    const newsData = useStore(state => state.newsData);
+    const theme = useStore(state => state.theme);
+    const setPortfolio = useStore(state => state.setPortfolio);
+    const setWatchlist = useStore(state => state.setWatchlist);
+    const setTheme = useStore(state => state.setTheme);
     const { fetchPortfolio, fetchWatchlist } = useMassiveData();
 
     // Wire activeSymbol logic
-    const activeSymbol = useTerminalStore(state => state.activeTickers[0]);
-    const setActiveSymbol = (symbol: string) => useTerminalStore.getState().setTicker(0, symbol);
+    const activeSymbol = useStore(state => state.activeTickers[0]);
+    const setActiveSymbol = (symbol: string) => useStore.getState().setTicker(0, symbol);
 
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [aiSettings, setAiSettings] = useState<AISettings>({ provider: 'gemini' });

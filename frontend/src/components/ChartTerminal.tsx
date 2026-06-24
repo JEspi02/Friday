@@ -1,16 +1,22 @@
 import React, { useState } from 'react';
-import { useTerminalStore } from '../store/useTerminalStore';
+import { useStore } from '../store';
 import { Chart } from './Chart';
 import { useMassiveData } from '../hooks/useMassiveData';
 import type { Bar } from '../types';
 import { OptionsChain } from './OptionsChain';
 
 export const ChartTerminal: React.FC = () => {
-    const {
-        tier, activeTickers, timeframe, setTimeframe, setTier,
-        setAnalysisData, isDrawingTrendline, setIsDrawingTrendline, toggleIndicator,
-        setSavedDrawings
-    } = useTerminalStore();
+    const tier = useStore(state => state.tier);
+    const activeTickers = useStore(state => state.activeTickers);
+    const timeframe = useStore(state => state.timeframe);
+    const setTimeframe = useStore(state => state.setTimeframe);
+    const setTier = useStore(state => state.setTier);
+    const setAnalysisData = useStore(state => state.setAnalysisData);
+    const isDrawingTrendline = useStore(state => state.isDrawingTrendline);
+    const setIsDrawingTrendline = useStore(state => state.setIsDrawingTrendline);
+    const toggleIndicator = useStore(state => state.toggleIndicator);
+    const setSavedDrawings = useStore(state => state.setSavedDrawings);
+
     const { fetchBars, fetchAnalysis, fetchSavedDrawings, deleteDrawings } = useMassiveData();
 
     const [bars, setBars] = React.useState<Record<string, Bar[]>>({});
