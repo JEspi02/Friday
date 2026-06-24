@@ -2,15 +2,15 @@ import pytest
 import os
 import sys
 import importlib
+from pydantic import ValidationError
 
 def test_missing_secret_key_raises_error(monkeypatch):
     monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
 
-    # Remove core.auth from sys.modules to force reload
-    if "core.auth" in sys.modules:
-        del sys.modules["core.auth"]
+    # Remove core.config from sys.modules to force reload
+    if "core.config" in sys.modules:
+        del sys.modules["core.config"]
 
-    with pytest.raises(RuntimeError, match="JWT_SECRET_KEY environment variable is not set or empty"):
-        import core.auth
-        # Re-import to trigger the module-level check
-        importlib.reload(core.auth)
+    with pytest.raises(ValidationError):
+        from core.config import get_settings
+        get_settings()
